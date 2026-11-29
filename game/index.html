@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Toppleworks — a physics sandbox</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #1c2027;
+    color: #f4f1e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100%;
+  }
+  header {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    color: #ffb020;
+    white-space: nowrap;
+  }
+  header h1 span { color: #f4f1e8; font-weight: 400; font-size: 15px; }
+  header .spacer { flex: 1; }
+  #score { font-size: 15px; font-weight: 600; color: #ffd23e; white-space: nowrap; }
+  select, button {
+    font: inherit;
+    color: #f4f1e8;
+    background: #2c313a;
+    border: 1px solid #4a505c;
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  select:hover, button:hover { background: #3a404b; border-color: #6b7280; }
+  button.active { background: #ffb020; color: #20180a; border-color: #ffb020; font-weight: 700; }
+  button.primary { background: #58b368; border-color: #58b368; color: #fff; font-weight: 700; }
+  button.primary:hover { background: #4a9e5b; }
+  button.warn { background: #8a3b32; border-color: #8a3b32; }
+  main {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    gap: 12px;
+    padding: 0 16px 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  #toolbar {
+    width: 168px;
+    flex: none;
+    background: #20242bd9;
+    border: 1px solid #3a404b;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  #toolbar h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #9aa3b0; }
+  .tool-btn, .part-btn { text-align: left; width: 100%; }
+  .toolbar-sep { border-top: 1px solid #3a404b; margin: 2px 0; }
+  .part-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .part-icon { font-size: 18px; width: 22px; text-align: center; }
+  .part-name { flex: 1; font-size: 14px; }
+  .part-key {
+    font-size: 11px;
+    color: #9aa3b0;
+    border: 1px solid #4a505c;
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .part-btn.active .part-key { color: #20180a; border-color: #20180a; }
+  .weld-toggle { font-size: 13px; color: #c8cdd6; display: flex; gap: 6px; align-items: center; padding: 4px 2px; }
+  .weld-toggle input { accent-color: #ffb020; }
+  #stage { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  #game {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 800;
+    display: block;
+    border-radius: 12px;
+    border: 1px solid #3a404b;
+    background: #7ec3ee;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #status {
+    flex: 1;
+    min-width: 220px;
+    font-size: 14px;
+    color: #c8cdd6;
+    padding: 6px 4px;
+  }
+  footer {
+    width: 100%;
+    max-width: 1280px;
+    padding: 0 16px 12px;
+    font-size: 13px;
+    color: #9aa3b0;
+    line-height: 1.5;
+  }
+  footer b { color: #c8cdd6; }
+  body.shot header, body.shot footer, body.shot #toolbar, body.shot #controls { display: none; }
+  body.shot main { padding: 0; max-width: none; }
+  body.shot #game { border: none; border-radius: 0; width: 1280px; height: 800px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TOPPLEWORKS <span>— build it, break it</span></h1>
+  <div class="spacer"></div>
+  <label>Challenge
+    <select id="challenge">
+      <option value="topple">Tower Topple</option>
+      <option value="bridge">Bridge Run</option>
+      <option value="free">Free Build</option>
+    </select>
+  </label>
+  <span id="score">Score 0 • Balls 0 • Parts 0</span>
+</header>
+<main>
+  <aside id="toolbar" aria-label="Build toolbar"><h2>Toolbar</h2></aside>
+  <section id="stage">
+    <canvas id="game" width="1280" height="800"></canvas>
+    <div id="controls">
+      <button id="runBtn" class="primary">▶ Run (Space)</button>
+      <button id="fireBtn">💥 Fire cannon (F)</button>
+      <button id="driveBtn">▶ Drive cart</button>
+      <button id="resetBtn">↺ Reset (R)</button>
+      <button id="clearBtn" class="warn">Clear placed</button>
+      <button id="soundBtn">🔊 Sound on</button>
+      <span id="status">Paused — build with the toolbar, then press Run.</span>
+    </div>
+  </section>
+</main>
+<footer>
+  <b>How to play:</b> Pick a part (keys 1–8), click the yard to place it while paused, then press Run and watch physics take over.
+  <b>Grab (G)</b> drags bodies mid-flight. <b>Q / E</b> rotate the part you are placing. <b>Weld</b> fuses two parts; <b>Rope</b> ties them.
+  Aim the cannon by dragging, fire with <b>F</b>. <b>Space</b> pauses, <b>R</b> resets. Knock the golden crate down, or drive the cart across the chasm to win.
+  All sound is synthesized in your browser — no files, no network.
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
